@@ -62,7 +62,7 @@ struct ACLSettingsView: View {
                     NavigationLink {
                         ACLGroupEditorView(acl: aclBinding)
                     } label: {
-                        LabeledContent {
+                        CompatLabeledContent {
                             Text("\(groupNames.count)")
                                 .foregroundStyle(.secondary)
                         } label: {
@@ -202,9 +202,8 @@ private struct ACLChainEditorView: View {
                 }
             }
 
-            Section("acl.chain_description") {
-                TextField("acl.chain_description_placeholder", text: $chain.description, axis: .vertical)
-                    .lineLimit(2...4)
+            Section(header: Text("acl.chain_description")) {
+                CompatVerticalTextField("acl.chain_description_placeholder", text: $chain.description)
             }
 
             Section {
@@ -350,9 +349,8 @@ private struct ACLRuleEditorView: View {
                 }
             }
 
-            Section("acl.rule_description") {
-                TextField("acl.rule_description_placeholder", text: $rule.description, axis: .vertical)
-                    .lineLimit(2...4)
+            Section(header: Text("acl.rule_description")) {
+                CompatVerticalTextField("acl.rule_description_placeholder", text: $rule.description)
             }
 
             ACLStringListEditor(

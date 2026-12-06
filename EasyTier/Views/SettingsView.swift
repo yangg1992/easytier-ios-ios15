@@ -163,7 +163,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     
     var settingsContent: some View {
         Group {
-            Section("general") {
+            Section(header: Text("general")) {
                 CompatLabeledContent("status_refresh_rate") {
                     HStack {
                         TextField(
@@ -285,7 +285,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             .compatTint(.red)
 #endif
 
-            Section("about.title") {
+            Section(header: Text("about.title")) {
                 CompatLabeledContent("app") {
                     Text("EasyTier")
                 }
@@ -299,7 +299,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                 Link("about.privacy_policy", destination: URL(string: "https://easytier.cn/guide/privacy.html")!)
                 
 #if os(iOS)
-                NavigationLink("about.license", value: SettingsPane.license)
+                CompatListLink(title: "about.license", value: SettingsPane.license) { openSourceLicenseView }
 #else
                 NavigationLink("about.license") {
                     openSourceLicenseView
@@ -311,7 +311,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     
     var openSourceLicenseView: some View {
         List {
-            Section("EasyTier-iOS") {
+            Section(header: Text("EasyTier-iOS")) {
                 Text("""
             Copyright (C) 2026  Chenx Dust and Yin Mo
             
@@ -323,7 +323,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             """)
                 .font(Font.compatMono(.caption))
             }
-            Section("EasyTier") {
+            Section(header: Text("EasyTier")) {
                 Text("""
             GNU LESSER GENERAL PUBLIC LICENSE
 
@@ -392,7 +392,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             """)
                 .font(Font.compatMono(.caption))
             }
-            Section("TOMLKit") {
+            Section(header: Text("TOMLKit")) {
                 Text("""
             MIT License
 

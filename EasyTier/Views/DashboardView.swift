@@ -242,7 +242,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
             StatusView(webStatus?.networkName ?? webStatus?.instanceName ?? NSLocalizedString("web_management.title", comment: ""), manager: manager)
         } else if isConnected {
             Form {
-                Section("web_management.title") {
+                Section(header: Text("web_management.title")) {
                     CompatLabeledContent("web_management.status.label", value: webStatusLabel)
                     if let instanceName = webStatus?.instanceName, !instanceName.isEmpty {
                         CompatLabeledContent("web_management.instance", value: instanceName)
@@ -342,7 +342,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
     var manageSheet: some View {
         CompatNavigationStack {
             Form {
-                Section("web_management.connection_mode") {
+                Section(header: Text("web_management.connection_mode")) {
                     Picker("web_management.connection_mode", selection: connectionModeBinding) {
                         Text("web_management.mode.local").tag(EasyTierConnectionMode.local)
                         Text("web_management.title").tag(EasyTierConnectionMode.web)
@@ -351,7 +351,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
                     .disabled(isPending || isConnected)
                 }
                 if connectionMode == .local {
-                Section("network") {
+                Section(header: Text("network")) {
                     let profiles = ProfileStore.loadIndexOrEmpty().map{ IdenticalTextItem($0) }
                     ForEach(profiles) { item in
                         HStack {
@@ -429,7 +429,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
                         }
                     }
                 }
-                Section("device.management") {
+                Section(header: Text("device.management")) {
                     Button {
                         showNewNetworkAlert = true
                     } label: {
@@ -612,7 +612,7 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
             }
             while !Task.isCancelled {
                 refreshWebStatus()
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
         .onChange(of: scenePhase) { newPhase in

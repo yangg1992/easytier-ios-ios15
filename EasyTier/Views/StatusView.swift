@@ -47,8 +47,9 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
     var body: some View {
         Group {
             if sizeClass == .regular {
-                ViewThatFits(in: .horizontal) {
+                CompatFitsH {
                     doubleComlum
+                } secondary: {
                     singleColumn
                 }
             } else {
@@ -104,12 +105,12 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
     
     var singleColumn: some View {
         Form {
-            Section("device.status") {
+            Section(header: Text("device.status")) {
                 localStatus
             }
 
             if let error = status?.errorMsg {
-                Section("common.error") {
+                Section(header: Text("common.error")) {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill")
                         Text(error)
@@ -137,7 +138,7 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
                 }
             }
 #if os(iOS)
-            Section("common.info") { info }
+            Section(header: Text("common.info")) { info }
 #else
             info
 #endif
@@ -148,12 +149,12 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
     var doubleComlum: some View {
         HStack(spacing: 0) {
             Form {
-                Section("device.status") {
+                Section(header: Text("device.status")) {
                     localStatus
                 }
 
                 if let error = status?.errorMsg {
-                    Section("common.error") {
+                    Section(header: Text("common.error")) {
                         HStack {
                             Image(systemName: "exclamationmark.triangle.fill")
                             Text(error)
@@ -162,7 +163,7 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
                     }
                 }
                 
-                Section("peer_info") {
+                Section(header: Text("peer_info")) {
                     peerInfo
                 }
             }
@@ -170,7 +171,7 @@ struct StatusView<Manager: NetworkExtensionManagerProtocol>: View {
             .columnGutter(.trailing)
             .frame(minWidth: columnMinWidth, maxWidth: columnMaxWidth)
             Form {
-                Section("event_log") {
+                Section(header: Text("event_log")) {
                     TimelineLogPanel(events: status?.events ?? [])
                 }
             }

@@ -30,11 +30,11 @@ struct NetworkEditView: View {
 #if os(iOS)
             List(selection: $selectedPane) {
                 basicSettings
-                NavigationLink("advanced_settings", value: EditPane.advanced)
-                NavigationLink("dns_settings", value: EditPane.dns)
-                NavigationLink("route_settings", value: EditPane.route)
-                NavigationLink("port_forwards", value: EditPane.portForwards)
-                NavigationLink("acl.title", value: EditPane.acl)
+                CompatListLink(title: "advanced_settings", value: EditPane.advanced) { advancedSettings }
+                CompatListLink(title: "dns_settings", value: EditPane.dns) { dnsSettings }
+                CompatListLink(title: "route_settings", value: EditPane.route) { routeSettings }
+                CompatListLink(title: "port_forwards", value: EditPane.portForwards) { portForwardsSettings }
+                CompatListLink(title: "acl.title", value: EditPane.acl) { ACLSettingsView(acl: $profile.acl) }
             }
             .compatScrollDismissesKeyboard()
 #else
@@ -82,7 +82,7 @@ struct NetworkEditView: View {
 
     var basicSettings: some View {
         Group {
-            Section("virtual_ipv4") {
+            Section(header: Text("virtual_ipv4")) {
                 Toggle("dhcp", isOn: $profile.dhcp)
 
                 if !profile.dhcp {
@@ -92,7 +92,7 @@ struct NetworkEditView: View {
                 }
             }
 
-            Section("network") {
+            Section(header: Text("network")) {
                 CompatLabeledContent("network_name") {
                     TextField(
                         "easytier",
@@ -234,14 +234,13 @@ struct NetworkEditView: View {
                 )
                 if profile.enableSecureMode {
                     CompatLabeledContent("local_private_key") {
-                        TextField(
+                        CompatVerticalTextField(
                             "common_text.empty",
                             text: Binding(
                                 get: { profile.secureModeLocalPrivateKey },
                                 set: { profile.updateSecureModePrivateKey($0) }
                             ),
-                            prompt: Text("common_text.empty"),
-                            axis: .vertical
+                            prompt: "common_text.empty"
                         )
                         .labelsHidden()
                         .font(Font.compatMono(.body))
@@ -267,7 +266,7 @@ struct NetworkEditView: View {
                 Text("secure_mode_help")
             }
             
-            Section("vpn_portal_config") {
+            Section(header: Text("vpn_portal_config")) {
                 Toggle(
                     "common_text.enable",
                     isOn: $profile.enableVPNPortal
@@ -290,7 +289,7 @@ struct NetworkEditView: View {
                 }
             }
             
-            Section("listener_urls") {
+            Section(header: Text("listener_urls")) {
                 ListEditor(newItemTitle: "common_text.add_listener_url", items: $profile.listenerURLs, addItemFactory: { "" }, rowContent: {
                     TextField(
                         "example.listener_url",
@@ -321,7 +320,7 @@ struct NetworkEditView: View {
                 Text("relay_network_whitelist_help")
             }
             
-            Section("socks5") {
+            Section(header: Text("socks5")) {
                 Toggle(
                     "common_text.enable",
                     isOn: $profile.enableSocks5
@@ -357,7 +356,7 @@ struct NetworkEditView: View {
                 Text("mapped_listeners_help")
             }
 
-            Section("flags_switch") {
+            Section(header: Text("flags_switch")) {
                 ForEach(NetworkProfile.boolFlags) { flag in
                     Toggle(isOn: Binding<Bool>(
                         get: { $profile.wrappedValue[keyPath: flag.keyPath] },
@@ -554,7 +553,7 @@ struct NetworkEditView: View {
     }
     
     var proxyCIDRsSettings: some View {
-        Section("common_text.proxy_cidr") {
+        Section(header: Text("common_text.proxy_cidr")) {
             ListEditor(newItemTitle: "common_text.add_proxy_cidr", items: $profile.proxyCIDRs, addItemFactory: NetworkProfile.ProxyCIDR.init, rowContent: { proxyCIDR in
                 HStack(spacing: 12) {
                     if proxyCIDR.enableMapping.wrappedValue {
@@ -588,12 +587,12 @@ struct NetworkEditView: View {
     var proxyCIDREditor: some View {
         CompatNavigationStack {
             Form {
-                Section("common_text.proxy_cidr") {
+                Section(header: Text("common_text.proxy_cidr")) {
                     CompatLabeledContent("cidr") {
                         IPv4Field(ip: $editingProxyCIDR.cidr, length: $editingProxyCIDR.length)
                     }
                 }
-                Section("common_text.mapped_cidr") {
+                Section(header: Text("common_text.mapped_cidr")) {
                     Toggle("common_text.enable", isOn: $editingProxyCIDR.enableMapping)
                     if editingProxyCIDR.enableMapping {
                         CompatLabeledContent("cidr") {
@@ -654,7 +653,7 @@ struct PeerPublicKeyEditor: View {
     var body: some View {
         CompatNavigationStack {
             Form {
-                Section("initial_node") {
+                Section(header: Text("initial_node")) {
                     CompatLabeledContent("URL") {
                         Text(context.uri)
                             .font(Font.compatMono(.body))
@@ -663,15 +662,13 @@ struct PeerPublicKeyEditor: View {
                 }
 
                 Section {
-                    TextField(
+                    CompatVerticalTextField(
                         "peer_public_key",
                         text: $publicKey,
-                        prompt: Text("peer_public_key"),
-                        axis: .vertical
+                        prompt: "peer_public_key"
                     )
                     .labelsHidden()
                     .font(Font.compatMono(.body))
-                    .lineLimit(2...4)
                     .adaptiveNoTextInputAutocapitalization()
                     .autocorrectionDisabled()
 

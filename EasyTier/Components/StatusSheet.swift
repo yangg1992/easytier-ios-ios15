@@ -11,18 +11,18 @@ struct NetworkSettingsSheet: View {
             Form {
                 if let settings {
                     if let ipv4 = settings.ipv4 {
-                        Section("ipv4") {
+                        Section(header: Text("ipv4")) {
                             labeledLines("address", values: formatIPv4Addresses(Array(ipv4.subnets)))
                         }
                         if let routes = ipv4.includedRoutes, !routes.isEmpty {
-                            Section("ipv4_routes_included") {
+                            Section(header: Text("ipv4_routes_included")) {
                                 ForEach(Array(routes.enumerated()), id: \.offset) { _, route in
                                     Text(formatIPv4Route(route))
                                 }
                             }
                         }
                         if let routes = ipv4.excludedRoutes, !routes.isEmpty {
-                            Section("ipv4_routes_excluded") {
+                            Section(header: Text("ipv4_routes_excluded")) {
                                 ForEach(Array(routes.enumerated()), id: \.offset) { _, route in
                                     Text(formatIPv4Route(route))
                                 }
@@ -31,18 +31,18 @@ struct NetworkSettingsSheet: View {
                     }
 
                     if let ipv6 = settings.ipv6 {
-                        Section("ipv6") {
+                        Section(header: Text("ipv6")) {
                             labeledLines("address", values: formatIPv6Addresses(Array(ipv6.subnets)))
                         }
                         if let routes = ipv6.includedRoutes, !routes.isEmpty {
-                            Section("ipv6_routes_included") {
+                            Section(header: Text("ipv6_routes_included")) {
                                 ForEach(Array(routes.enumerated()), id: \.offset) { _, route in
                                     Text("\(route.address)/\(route.networkPrefixLength)")
                                 }
                             }
                         }
                         if let routes = ipv6.excludedRoutes, !routes.isEmpty {
-                            Section("ipv6_routes_excluded") {
+                            Section(header: Text("ipv6_routes_excluded")) {
                                 ForEach(Array(routes.enumerated()), id: \.offset) { _, route in
                                     Text("\(route.address)/\(route.networkPrefixLength)")
                                 }
@@ -51,7 +51,7 @@ struct NetworkSettingsSheet: View {
                     }
 
                     if let dns = settings.dns {
-                        Section("dns") {
+                        Section(header: Text("dns")) {
                             labeledLines("server", values: Array(dns.servers))
                             if let search = dns.searchDomains, !search.isEmpty {
                                 labeledLines("search_domains", values: Array(search))
@@ -63,7 +63,7 @@ struct NetworkSettingsSheet: View {
                     }
 
                     if let mtu = settings.mtu {
-                        Section("mtu") {
+                        Section(header: Text("mtu")) {
                             CompatLabeledContent("mtu", value: String(mtu))
                         }
                     }
@@ -166,7 +166,7 @@ struct PeerConnDetailSheet: View {
         CompatNavigationStack {
             Form {
                 if let pair {
-                    Section("peer") {
+                    Section(header: Text("peer")) {
                         CompatLabeledContent("hostname", value: pair.route.hostname)
                         CompatLabeledContent("peer_id", value: String(pair.route.peerId))
                         if let ipv4 = pair.route.ipv4Addr {
@@ -206,7 +206,7 @@ struct PeerConnDetailSheet: View {
                     }
 
                     if !pair.route.proxyCIDRs.isEmpty {
-                        Section("proxy_cidrs") {
+                        Section(header: Text("proxy_cidrs")) {
                             ForEach(pair.route.proxyCIDRs, id: \.hashValue) {
                                 Text($0)
                             }
@@ -214,13 +214,13 @@ struct PeerConnDetailSheet: View {
                     }
 
                     if conns.isEmpty {
-                        Section("connections") {
+                        Section(header: Text("connections")) {
                             Text("no_connection_details_available")
                                 .foregroundStyle(.secondary)
                         }
                     } else {
                         ForEach(conns, id: \.connId) { conn in
-                            Section("connection_\(conn.connId)") {
+                            Section(header: Text("connection_\(conn.connId)")) {
                                 CompatLabeledContent("peer_id", value: String(conn.peerId))
                                 CompatLabeledContent("role", value: conn.isClient ? "Client" : "Server")
                                 CompatLabeledContent("loss_rate", value: percentString(conn.lossRate))
@@ -321,7 +321,7 @@ struct NodeInfoSheet: View {
         CompatNavigationStack {
             Form {
                 if let nodeInfo {
-                    Section("general") {
+                    Section(header: Text("general")) {
                         CompatLabeledContent("hostname", value: nodeInfo.hostname)
                         if let peerID = nodeInfo.peerID {
                             CompatLabeledContent("peer_id", value: String(peerID))
@@ -367,14 +367,14 @@ struct IPInfoSheet: View {
             Form {
                 if let nodeInfo {
                     if let virtualIPv4 = nodeInfo.virtualIPv4 {
-                        Section("general") {
+                        Section(header: Text("general")) {
                             CompatLabeledContent("virtual_ipv4", value: virtualIPv4.description)
                         }
                     }
                     
                     if let ips = nodeInfo.ips {
                         if ips.publicIPv4 != nil || ips.publicIPv6 != nil {
-                            Section("ip_information") {
+                            Section(header: Text("ip_information")) {
                                 if let publicIPv4 = ips.publicIPv4 {
                                     CompatLabeledContent("public_ipv4", value: publicIPv4.description)
                                 }
@@ -384,14 +384,14 @@ struct IPInfoSheet: View {
                             }
                         }
                         if let v4s = ips.interfaceIPv4s, !v4s.isEmpty {
-                            Section("interface_ipv4s") {
+                            Section(header: Text("interface_ipv4s")) {
                                 ForEach(Array(Set(v4s)).map(\.description).sorted(), id: \.hashValue) { ip in
                                     Text(ip)
                                 }
                             }
                         }
                         if let v6s = ips.interfaceIPv6s, !v6s.isEmpty {
-                            Section("interface_ipv6s") {
+                            Section(header: Text("interface_ipv6s")) {
                                 ForEach(Array(Set(v6s)).map(\.description).sorted(), id: \.hashValue) { ip in
                                     Text(ip)
                                 }
@@ -400,7 +400,7 @@ struct IPInfoSheet: View {
                     }
                     
                     if let listeners = nodeInfo.listeners, !listeners.isEmpty {
-                        Section("listeners") {
+                        Section(header: Text("listeners")) {
                             ForEach(listeners, id: \.url) { listener in
                                 Text(listener.url)
                             }
@@ -441,7 +441,7 @@ struct StunInfoSheet: View {
         CompatNavigationStack {
             Form {
                 if let stunInfo {
-                    Section("nat_types") {
+                    Section(header: Text("nat_types")) {
                         CompatLabeledContent("udp_nat_type") {
                             Text(stunInfo.udpNATType.description)
                         }
@@ -450,7 +450,7 @@ struct StunInfoSheet: View {
                         }
                     }
                     
-                    Section("details") {
+                    Section(header: Text("details")) {
                         CompatLabeledContent("last_update", value: formatDate(stunInfo.lastUpdateTime))
                         if let minPort = stunInfo.minPort {
                             CompatLabeledContent("min_port", value: String(minPort))
@@ -461,7 +461,7 @@ struct StunInfoSheet: View {
                     }
                     
                     if !stunInfo.publicIPs.isEmpty {
-                        Section("public_ips") {
+                        Section(header: Text("public_ips")) {
                             ForEach(stunInfo.publicIPs, id: \.self) { ip in
                                 Text(ip)
                             }

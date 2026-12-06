@@ -20,11 +20,10 @@ struct WebManagementEditView: View {
         Form {
             Section {
                 CompatLabeledContent("web_management.server.placeholder") {
-                    TextField(
+                    CompatVerticalTextField(
                         "tcp://et-web.console.easytier.net:22020/your_token",
                         text: $server,
-                        prompt: Text("tcp://localhost:22020/your_token"),
-                        axis: .vertical
+                        prompt: "tcp://localhost:22020/your_token"
                     )
                     .labelsHidden()
                     .multilineTextAlignment(.trailing)
@@ -47,8 +46,8 @@ struct WebManagementEditView: View {
             } footer: {
                 Text("web_management.secure_mode_help")
             }
-            Section("web_management.machine_id") {
-                LabeledContent {
+            Section(header: Text("web_management.machine_id")) {
+                CompatLabeledContent {
                     Button(action: copyMachineID) {
                         Image(systemName: "doc.on.doc")
                     }
