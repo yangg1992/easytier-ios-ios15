@@ -1,5 +1,19 @@
 # EasyTier iOS/macOS Client
 
+> **iOS 15 fork (TrollStore)**: this repository is a mirror of
+> [EasyTier/EasyTier-iOS](https://github.com/EasyTier/EasyTier-iOS) (GPL-3.0)
+> with the deployment target lowered from iOS 16.0 to **iOS 15.0**, so the
+> ad-hoc-signed Nightly IPA actually launches on iOS 15.x TrollStore devices
+> (e.g. iPhone 13 Pro on 15.7). Upstream IPAs embed `minos=16.0` in every
+> Mach-O, so iOS 15 launchd refuses to spawn the process — it appears as an
+> instant crash after a successful TrollStore install.
+>
+> All iOS 16+ SwiftUI/Foundation APIs used upstream (`NavigationStack`,
+> `LabeledContent`, Form grouping, `.tint`, `String(localized:)`, App Intents
+> in the widget, …) are gated behind availability-checked compatibility
+> wrappers. See commit history for details. Downloads: Actions artifacts of
+> the `Nightly` workflow, or the rolling `nightly` GitHub Release here.
+
 [简体中文](README_CN.md) | [English](README.md)
 
 iOS/macOS native client application for EasyTier, a decentralized virtual private network solution.
