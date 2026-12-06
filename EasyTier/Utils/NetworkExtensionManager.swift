@@ -12,6 +12,37 @@ import SystemConfiguration
 import EasyTierShared
 import TOMLKit
 
+/// Raised when a NetworkExtension preferences API never completes (its callback
+/// silently never fires), which is a known failure mode for ad-hoc/TrollStore
+/// signed apps. Surfacing it as an error is far better than an eternal spinner.
+nonisolated enum NEInvokeError: LocalizedError {
+    case timeout(api: String, seconds: Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .timeout(let api, let seconds):
+            return "NetworkExtension API \"\(api)\" timed out after \(seconds)s (the system never completed the request). The VPN configuration could not be read or saved. This can indicate that the app or its network extension is not properly registered/entitled on this device."
+        }
+    }
+}
+
+nonisolated func withTimeout<T: Sendable>(
+    _ seconds: Int,
+    api: String,
+    operation: @escaping @Sendable () async throws -> T
+) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { group in
+        group.addTask { try await operation() }
+        group.addTask {
+            try await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
+            throw NEInvokeError.timeout(api: api, seconds: seconds)
+        }
+        let value = try await group.next()!
+        group.cancelAll()
+        return value
+    }
+}
+
 protocol NetworkExtensionManagerProtocol: ObservableObject {
     var status: NEVPNStatus { get }
     var connectedDate: Date? { get }
@@ -150,7 +181,11 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         manager.protocolConfiguration = tunnelProtocol
         manager.isEnabled = true
         do {
-            try await manager.saveToPreferences()
+            // The first save shows a system "add VPN configuration" prompt that
+            // waits for the user, so use a generous timeout.
+            try await withTimeout(120, api: "NETunnelProviderManager.saveToPreferences") {
+                try await manager.saveToPreferences()
+            }
             return manager
         } catch {
             Self.logger.error("install() failed: \(String(describing: error))")
@@ -161,7 +196,9 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
     func load() async throws {
         Self.logger.info("load()")
         do {
-            let managers = try await NETunnelProviderManager.loadAllFromPreferences()
+            let managers = try await withTimeout(20, api: "NETunnelProviderManager.loadAllFromPreferences") {
+                try await NETunnelProviderManager.loadAllFromPreferences()
+            }
             let (keptManagers, duplicateManagers) = deduplicateTunnelManagers(managers)
             for m in duplicateManagers {
                 try? await m.removeFromPreferences()

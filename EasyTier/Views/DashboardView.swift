@@ -585,7 +585,12 @@ struct DashboardView<Manager: NetworkExtensionManagerProtocol>: View {
         }
         .onAppear {
             Task { @MainActor in
-                try? await manager.load()
+                do {
+                    try await manager.load()
+                } catch {
+                    dashboardLogger.error("initial load() failed: \(error)")
+                    errorMessage = .init(error.localizedDescription)
+                }
                 ensureWebIdentity()
             }
             // Register Darwin notification observer for tunnel errors
