@@ -124,6 +124,21 @@ jobs:
             "${WIDGET_PATH}" \
             "${WIDGET_ENTITLEMENTS}"
 
+          # NEMachServiceName must be "<TeamID>.<extension bundle id>" (Apple
+          # normally expands $(AppIdentifierPrefix) during signing). Without the
+          # team prefix netkevald refuses to launch the tunnel provider at all:
+          # the VPN toggle bounces back instantly with no error and no logs.
+          for PLUGIN_PATH in "${TUNNEL_PATH}" "${TUNNEL_PREVIEW_PATH}"; do
+            PLUGIN_BUNDLE_ID="$(
+              /usr/libexec/PlistBuddy \
+                -c "Print :CFBundleIdentifier" \
+                "${PLUGIN_PATH}/Info.plist"
+            )"
+            /usr/libexec/PlistBuddy \
+              -c "Set :NEMachServiceName ${TEAM_ID}.${PLUGIN_BUNDLE_ID}" \
+              "${PLUGIN_PATH}/Info.plist"
+          done
+
           codesign \
             --force \
             --sign - \
