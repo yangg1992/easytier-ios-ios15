@@ -46,6 +46,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
     enum SettingsPane: Identifiable, Hashable {
         var id: Self { self }
         case license
+        case diagnostics
     }
 
     private struct PendingProfileStorageTransition {
@@ -146,6 +147,8 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
             switch selectedPane {
             case .license:
                 openSourceLicenseView
+            case .diagnostics:
+                DiagnosticSnapshotView()
             case nil:
                 ZStack {
 #if os(iOS)
@@ -299,6 +302,7 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                 Link("about.privacy_policy", destination: URL(string: "https://easytier.cn/guide/privacy.html")!)
                 
 #if os(iOS)
+                CompatListLink(title: "vpn_diagnostics.title", value: SettingsPane.diagnostics) { DiagnosticSnapshotView() }
                 CompatListLink(title: "about.license", value: SettingsPane.license) { openSourceLicenseView }
 #else
                 NavigationLink("about.license") {
