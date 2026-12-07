@@ -1,6 +1,5 @@
 import SwiftUI
 import OSLog
-import os
 import NetworkExtension
 #if os(iOS)
 import UIKit
@@ -117,18 +116,20 @@ struct DiagnosticSnapshotView: View {
 
             // --- in-process logs ---
             out.append("== 进程内日志(近10分钟,含 NetworkExtension 框架) ==")
-            let store = OSLogStore.shared()
             let cutoff = Date().addingTimeInterval(-600)
             var count = 0
             do {
-                let predicate = NSPredicate(format: "date >= %@", cutoff as NSDate)
-                let position = try store.position(from: .epoch, offset: 0)
-                for entry in store.getEntries(with: [], at: position, using: predicate) {
+                // APIs introduced in iOS 15 (ObjC: storeWithScope: / positionWithDate: /
+                // entriesEnumeratorWithOptions:position:predicate:), so they exist on iOS 15.7
+                // runtime even though the Xcode 27 Swift naming differs from the old
+                // OSLogStore.shared()/position(from:offset:) overlay spelling.
+                let store = try OSLogStore(scope: .currentProcessIdentifier)
+                let position = store.position(date: cutoff)
+                for entry in try store.getEntries(with: [], at: position, matching: nil) {
                     guard let log = entry as? OSLogEntryLog else { continue }
-                    // In a sandboxed app the store only ever contains this
-                    // process's entries; keep NE ones plus our own subsystem.
-                    let subsystem = log.subsystem
-                    let category = log.category
+                    // A sandboxed app's store only contains this process's
+                    // entries, which includes the in-process NetworkExtension
+                    // framework logs.
                     let level: String
                     switch log.level {
                     case .error: level = "E"
@@ -136,7 +137,16 @@ struct DiagnosticSnapshotView: View {
                     case .info: level = "I"
                     default: level = "D"
                     }
-                    out.append("\(fmt.string(from: entry.date)) \(level) [\(subsystem)|\(category)] \(log.composedMessage)")
+                    // composedMessage exists on the iOS 15.7 runtime but is gone
+                    // from the Xcode 27 Swift interface; fetch it dynamically.
+                    let message: String
+                    if log.responds(to: Selector(("composedMessage"))),
+                       let composed = log.value(forKey: "composedMessage") as? String {
+                        message = composed
+                    } else {
+                        message = log.formatString
+                    }
+                    out.append("\(fmt.string(from: entry.date)) \(level) [\(log.subsystem)|\(log.category)] \(message)")
                     count += 1
                     if count >= 1500 { out.append("(截断于 1500 条)"); break }
                 }
