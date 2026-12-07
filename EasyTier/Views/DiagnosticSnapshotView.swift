@@ -1,5 +1,6 @@
 import SwiftUI
 import OSLog
+import os
 import NetworkExtension
 #if os(iOS)
 import UIKit
