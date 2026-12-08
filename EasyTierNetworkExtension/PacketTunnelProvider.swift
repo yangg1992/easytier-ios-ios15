@@ -513,7 +513,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
             let defaults = UserDefaults(suiteName: APP_GROUP_ID)
             var configData = defaults?.data(forKey: "VPNConfig")
-            let tunnelProto = protocolConfiguration as? NETunnelProviderProtocol
+            let tunnelProto = self.protocolConfiguration as? NETunnelProviderProtocol
             if configData == nil,
                let providerConfig = tunnelProto?.providerConfiguration,
                let encoded = providerConfig["VPNConfig"] as? String {
