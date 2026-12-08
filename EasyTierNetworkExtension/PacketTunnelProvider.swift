@@ -512,9 +512,20 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             PacketTunnelProvider.current = self
 
             let defaults = UserDefaults(suiteName: APP_GROUP_ID)
-            guard let configData = defaults?.data(forKey: "VPNConfig"),
+            var configData = defaults?.data(forKey: "VPNConfig")
+            if configData == nil,
+               let providerConfig = (protocolConfiguration as? NETunnelProviderProtocol?)?.providerConfiguration,
+               let encoded = providerConfig["VPNConfig"] as? String {
+                // Fallback channel stored inside the system VPN profile; works
+                // even when the App Group container is not shared (TrollStore).
+                configData = Data(base64Encoded: encoded)
+                if configData != nil {
+                    logger.warning("startTunnel() loaded VPNConfig from providerConfiguration fallback")
+                }
+            }
+            guard let configData,
                   let options = try? JSONDecoder().decode(EasyTierOptions.self, from: configData) else {
-                let message = "options is nil"
+                let message = "options is nil (VPNConfig missing in App Group and providerConfiguration)"
                 logger.error("startTunnel() options is nil")
                 self.notifyHostAppError(message)
                 self.failStart(generation: generation, error: message, stopNetwork: false)

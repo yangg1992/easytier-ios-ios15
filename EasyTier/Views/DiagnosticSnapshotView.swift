@@ -91,7 +91,8 @@ struct DiagnosticSnapshotView: View {
             var out: [String] = []
             let fmt = DateFormatter()
             fmt.dateFormat = "HH:mm:ss.SSS"
-            out.append("=== EasyTier 诊断报告 \(fmt.string(from: Date())) ===")
+            let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+            out.append("=== EasyTier 诊断报告 \(fmt.string(from: Date())) (build \(appBuild)) ===")
             out.append("")
 
             // --- VPN profile snapshot ---
@@ -111,6 +112,32 @@ struct DiagnosticSnapshotView: View {
                 }
             } catch {
                 out.append("读取失败: \(error)")
+            }
+            out.append("")
+
+            // --- last tunnel error written by the provider extension ---
+            out.append("== 隧道扩展最后错误 (TunnelLastError) ==")
+            if let defaults = UserDefaults(suiteName: APP_GROUP_ID) {
+                out.append(defaults.string(forKey: "TunnelLastError") ?? "(空,扩展从未写入过错误)")
+            } else {
+                out.append("(App Group 不可用)")
+            }
+            out.append("")
+
+            // --- extension log file (written by the tunnel process) ---
+            out.append("== 扩展日志 easytier.log(最后200行) ==")
+            if let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: APP_GROUP_ID) {
+                let logURL = container.appendingPathComponent(LOG_FILENAME)
+                if let data = try? Data(contentsOf: logURL) {
+                    let logText = String(decoding: data, as: UTF8.self)
+                    let lines = logText.split(separator: "\n", omittingEmptySubsequences: false)
+                    for l in lines.suffix(200) { out.append(String(l)) }
+                    out.append("(共 \(lines.count) 行)")
+                } else {
+                    out.append("(文件不存在或不可读: \(logURL.lastPathComponent))")
+                }
+            } else {
+                out.append("(App Group 容器不可用)")
             }
             out.append("")
 

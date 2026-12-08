@@ -312,6 +312,17 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
             return
         }
 
+        // Make sure the tunnel config also reaches the extension through the
+        // system VPN profile (providerConfiguration). This channel is stored
+        // by nehelper and delivered to the provider process directly, so it
+        // works even when the App Group container is not shared between the
+        // app and the extension (seen with some TrollStore installs).
+        do {
+            try await syncProviderConfiguration(manager)
+        } catch {
+            Self.logger.error("syncProviderConfiguration() failed: \(String(describing: error))")
+        }
+
         do {
             try await connectWithManager(manager, logger: Self.logger)
         } catch {
@@ -323,6 +334,22 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         syncWidgetState()
     }
     
+    private func syncProviderConfiguration(_ manager: NETunnelProviderManager) async throws {
+        guard let configData = UserDefaults(suiteName: APP_GROUP_ID)?.data(forKey: "VPNConfig"),
+              let tunnelProtocol = manager.protocolConfiguration as? NETunnelProviderProtocol else {
+            return
+        }
+        let encoded = configData.base64EncodedString()
+        if (tunnelProtocol.providerConfiguration?["VPNConfig"] as? String) == encoded {
+            return
+        }
+        tunnelProtocol.providerConfiguration = ["VPNConfig": encoded]
+        try await withTimeout(60, api: "NETunnelProviderManager.saveToPreferences(providerConfig)") {
+            try await manager.saveToPreferences()
+        }
+        Self.logger.info("syncProviderConfiguration() stored VPNConfig in VPN profile")
+    }
+
     func disconnect() async {
         guard let manager else {
             Self.logger.error("disconnect() failed: manager is nil")
