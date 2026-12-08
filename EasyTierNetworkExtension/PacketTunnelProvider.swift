@@ -513,8 +513,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
             let defaults = UserDefaults(suiteName: APP_GROUP_ID)
             var configData = defaults?.data(forKey: "VPNConfig")
+            let tunnelProto = protocolConfiguration as? NETunnelProviderProtocol
             if configData == nil,
-               let providerConfig = (protocolConfiguration as? NETunnelProviderProtocol?)?.providerConfiguration,
+               let providerConfig = tunnelProto?.providerConfiguration,
                let encoded = providerConfig["VPNConfig"] as? String {
                 // Fallback channel stored inside the system VPN profile; works
                 // even when the App Group container is not shared (TrollStore).
